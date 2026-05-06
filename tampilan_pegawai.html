@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pegawai - Toko Grosir</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background-color: #b30000;
+        }
+
+        .container {
+            width: 90%;
+            margin: 30px auto;
+        }
+
+        h2 {
+            text-align: center;
+            color: white;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+        }
+
+        .nama {
+            font-weight: bold;
+        }
+
+        .stok {
+            font-weight: bold;
+        }
+
+        .habis {
+            color: red;
+        }
+
+        .sedikit {
+            color: orange;
+        }
+
+        .aman {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2> Data Produk (Pegawai)</h2>
+
+    <div class="panel" id="produk"></div>
+</div>
+
+<script>
+function loadProduk() {
+    fetch('UTS_TOKO_Grosir_230119016.php?aksi=get_produk')
+    .then(res => res.json())
+    .then(data => {
+        let container = document.getElementById("produk");
+        container.innerHTML = "";
+
+        data.forEach(item => {
+            let status = "aman";
+
+            if (item.stok_produk <= 0) {
+                status = "habis";
+            } else if (item.stok_produk <= 5) {
+                status = "sedikit";
+            }
+
+            let div = document.createElement("div");
+            div.className = "item";
+
+            div.innerHTML = `
+                <div>
+                    <div>ID: ${item.id_produk}</div>
+                    <div class="nama">${item.nama_produk}</div>
+                </div>
+                <div class="stok ${status}">
+                    ${item.stok_produk}
+                </div>
+            `;
+
+            container.appendChild(div);
+        });
+    });
+}
+
+loadProduk();
+</script>
+
+</body>
+</html>

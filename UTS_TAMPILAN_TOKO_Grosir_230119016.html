@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Toko Grosir</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background-color: #ca500a;
+        }
+
+        .container {
+            width: 90%;
+            margin: 30px auto;
+        }
+
+        h2 {
+            text-align: center;
+            color: white;
+        }
+
+        /* PANEL */
+        .panel {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* FORM */
+        .form {
+            background: #800000;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .form h3 {
+            color: white;
+        }
+
+        input {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 8px;
+            border: none;
+            width: 150px;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: white;
+            margin: 2px;
+        }
+
+        .tambah { background: #ff3c00; }
+        .edit { background: orange; }
+        .hapus { background: red; }
+
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        /* LIST */
+        .list {
+            padding: 20px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            background: #fff5f0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .item:hover {
+            transform: scale(1.02);
+        }
+
+        .left {
+            text-align: left;
+        }
+
+        .id {
+            font-size: 11px;
+            color: gray;
+        }
+
+        .nama {
+            font-weight: bold;
+            font-size: 17px;
+        }
+
+        .stok {
+            font-weight: bold;
+            padding: 5px 12px;
+            border-radius: 20px;
+            margin-bottom: 5px;
+        }
+
+        .aman {
+            background: #d4edda;
+            color: green;
+        }
+
+        .sedikit {
+            background: #fff3cd;
+            color: orange;
+        }
+
+        .habis {
+            background: #f8d7da;
+            color: red;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2> Toko Grosir Lotte Mart</h2>
+
+    <div class="panel">
+
+        <!-- FORM -->
+        <div class="form">
+            <h3>Tambah Produk</h3>
+            <input type="text" id="nama" placeholder="Nama Produk">
+            <input type="number" id="stok" placeholder="Stok">
+            <button class="btn tambah" onclick="tambahProduk()">Tambah</button>
+        </div>
+
+        <!-- LIST -->
+        <div class="list" id="produk"></div>
+
+    </div>
+</div>
+
+<script>
+
+// LOAD DATA
+function loadProduk() {
+    fetch('UTS_TOKO_Grosir_230119016.php?aksi=get_produk')
+    .then(res => res.json())
+    .then(data => {
+        let container = document.getElementById("produk");
+        container.innerHTML = "";
+
+        data.forEach(item => {
+            let status = "aman";
+
+            if (item.stok_produk <= 0) status = "habis";
+            else if (item.stok_produk <= 5) status = "sedikit";
+
+            let div = document.createElement("div");
+            div.className = "item";
+
+            div.innerHTML = `
+                <div class="left">
+                    <div class="id">ID: ${item.id_produk}</div>
+                    <div class="nama">${item.nama_produk}</div>
+                </div>
+
+                <div>
+                    <div class="stok ${status}">
+                        Stok: ${item.stok_produk}
+                    </div>
+
+                    <button class="btn edit" onclick="editProduk(${item.id_produk}, '${item.nama_produk}', ${item.stok_produk})">Edit</button>
+                    <button class="btn hapus" onclick="hapusProduk(${item.id_produk})">Hapus</button>
+                </div>
+            `;
+
+            container.appendChild(div);
+        });
+    });
+}
+
+// TAMBAH
+function tambahProduk() {
+    let nama = document.getElementById("nama").value;
+    let stok = document.getElementById("stok").value;
+
+    if (nama === "" || stok === "") {
+        alert("Isi data dulu!");
+        return;
+    }
+
+    fetch('UTS_TOKO_Grosir_230119016.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `aksi=tambah_produk&nama=${nama}&stok=${stok}`
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("Produk berhasil ditambahkan");
+        document.getElementById("nama").value = "";
+        document.getElementById("stok").value = "";
+        loadProduk();
+    });
+}
+
+// EDIT
+function editProduk(id, nama, stok) {
+    let namaBaru = prompt("Edit Nama:", nama);
+    let stokBaru = prompt("Edit Stok:", stok);
+
+    if (namaBaru === null || stokBaru === null) return;
+
+    fetch('UTS_TOKO_Grosir_230119016.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `aksi=edit_produk&id=${id}&nama=${namaBaru}&stok=${stokBaru}`
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("Berhasil diupdate");
+        loadProduk();
+    });
+}
+
+// HAPUS
+function hapusProduk(id) {
+    if (!confirm("Yakin hapus?")) return;
+
+    fetch('UTS_TOKO_Grosir_230119016.php', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: `aksi=hapus_produk&id=${id}`
+    })
+    .then(res => res.json())
+    .then(() => {
+        alert("Berhasil dihapus");
+        loadProduk();
+    });
+}
+
+loadProduk();
+
+</script>
+
+</body>
+</html>

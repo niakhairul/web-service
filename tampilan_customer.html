@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer - Toko Grosir</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            background-color: #b30000;
+        }
+
+        .container {
+            width: 90%;
+            margin: 30px auto;
+        }
+
+        h2 {
+            text-align: center;
+            color: white;
+            margin-bottom: 20px;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .produk {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .produk:last-child {
+            border-bottom: none;
+        }
+
+        .nama {
+            font-size: 18px;
+            font-weight: bold;
+            color: #800000;
+        }
+
+        .stok {
+            margin-top: 5px;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .tersedia {
+            color: green;
+        }
+
+        .menipis {
+            color: orange;
+        }
+
+        .habis {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Daftar Produk Toko Grosir</h2>
+
+    <div class="panel" id="produk"></div>
+</div>
+
+<script>
+function loadProduk() {
+    fetch('UTS_TOKO_Grosir_230119016.php?aksi=get_produk')
+    .then(res => res.json())
+    .then(data => {
+        let container = document.getElementById("produk");
+        container.innerHTML = "";
+
+        data.forEach(item => {
+            let status = "tersedia";
+            let label = "Tersedia";
+
+            if (item.stok_produk <= 0) {
+                status = "habis";
+                label = "Stok Habis";
+            } else if (item.stok_produk <= 5) {
+                status = "menipis";
+                label = "Stok Menipis";
+            }
+
+            let div = document.createElement("div");
+            div.className = "produk";
+
+            div.innerHTML = `
+                <div class="nama">${item.nama_produk}</div>
+                <div class="stok ${status}">${label} (${item.stok_produk})</div>
+            `;
+
+            container.appendChild(div);
+        });
+    });
+}
+
+loadProduk();
+</script>
+
+</body>
+</html>
